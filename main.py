@@ -1,5 +1,7 @@
-
 from langchain_ollama import ChatOllama
+from langchain_core.prompts import ChatPromptTemplate
+
+from langchain_core.output_parsers import StrOutputParser
 
 llm = ChatOllama(
     model="qwen3:1.7b",
@@ -7,8 +9,21 @@ llm = ChatOllama(
     temperature=0,
 )
 
-response = llm.invoke(
-    "Explain PostgreSQL indexing for a backend developer."
-)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a senior backend engineer."),
+    (
+        "human",
+        "Explain {topic} for a {level} backend developer. "
+        "Use {language} language."
+    )
+])
 
-print(response.content)
+chain = prompt | llm | StrOutputParser()
+
+response = chain.invoke({
+    "topic": "Redis",
+    "level": "Beginner",
+    "language": "English",
+})
+print(type(response))
+print(isinstance(response, str))
